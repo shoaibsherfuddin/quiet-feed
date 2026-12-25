@@ -47,12 +47,12 @@ Events come through the log pipeline. **Heartbeats take a different way and carr
 | count rises | all arrive in time | healthy |
 | count rises | arrive long after they were made | delayed |
 | count rises | missing, newer ones have arrived, no late ones are coming in | dropped |
-| count rises | missing for over 30 minutes | dropped |
+| count rises | missing for over 30 minutes, and what still comes in is not that late | dropped |
 | count rises | missing, nothing else known yet | unknown |
 | any | arrive, but cannot be read | malformed |
 | none | any | unknown |
 
-Counts are compared between neighbouring heartbeats on the source's own clock, so a wrong clock does not look like a loss. A restart, where the count begins again, is not a loss either. An event that is delivered twice counts once, because otherwise a duplicate would hide a lost event.
+Counts are compared between neighbouring heartbeats on the source's own clock, and delays are measured against the heartbeats, so a wrong clock looks neither like a loss nor like a delay. If the clock is set back, a later heartbeat has an earlier time, and the comparison starts again from there. A restart, where the count begins again, is not a loss either. An event that is delivered twice counts once, because otherwise a duplicate would hide a lost event.
 
 ## How well does it work?
 
@@ -73,23 +73,26 @@ Counts are compared between neighbouring heartbeats on the source's own clock, s
 
 - The silence timers notice a lot because they are nearly always ringing. An alarm that was already on when the fault began counts as noticed, which is generous to them.
 - **Almost no false alarms is too good to be true.** The invented days keep to what the monitor assumes: a heartbeat every minute, one in a hundred lost, delays that rarely exceed two minutes. Real pipelines do not.
-- Nearly all misses are from the source that makes three events an hour. Fewer than three missing events are not reported.
+- Most misses, 81 of 97, are from the source that makes three events an hour. Fewer than three missing events are not reported.
 - **It can be wrong about "lost".** In 55% of the stalls it said *dropped* at some point although the events came later, because many stalls last longer than its 30-minute deadline. A longer deadline would make real losses *unknown* for longer.
 
-`uv run quiet-feed evaluate --days 200` repeats this in about a minute.
+`uv run quiet-feed evaluate --days 200` repeats this in a minute or two.
 
 ## What the test runs changed
 
 At first, one newer event was proof enough that the older ones were lost. The evaluation showed that this was wrong in 65% of the delays: when a delay ends, new events overtake those still on their way. Now nothing is called lost while late events keep coming in, and that mistake is down to 4%.
 
+**What the evaluation could not show:** in the invented days every clock is right and a source has only one fault. A later review with cases made by hand found four wrong answers: a clock that was set back looked like hundreds of lost events, a slow clock looked like a delay, an old burst of unreadable events hid a new loss, and two late events excused a hundred lost ones. All four are repaired and tested. The table above did not change at all, and only 2 of 108,000 single answers did. An evaluation only finds what its data contains.
+
 ## Limits
 
 - **Quiet means that the source says so.** If somebody switches off logging on a machine, or controls it, the heartbeat still says "no events". This monitor does not notice an unusual silence, only a missing event.
 - Heartbeats must really take another way. If they share the pipeline, one fault takes both and most answers become *unknown*.
-- Unreadable events are subtracted from the missing ones, so a loss at the same time looks smaller than it is.
+- Nobody knows which event an unreadable one was. Each explains one missing event from shortly before it arrived, so a loss at the same time looks smaller than it is.
+- When a clock is set back, or a heartbeat is more than three minutes late, what was missing until then is forgotten.
 - The thresholds are constants at the top of [`monitor.py`](src/quiet_feed/monitor.py), the same for every source.
 - It judges a file or a simulated clock. It is not a running service.
 
 ## Tests
 
-`uv run pytest` runs in a few seconds and covers each row of the evidence table, duplicates, restarts, wrong clocks, heartbeats out of order and what each simulated fault does. MIT license.
+`uv run pytest` runs in a few seconds and covers each row of the evidence table, duplicates, restarts, clocks that are wrong or set anew, heartbeats out of order and what each simulated fault does. MIT license.

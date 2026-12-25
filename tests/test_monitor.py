@@ -164,29 +164,99 @@ def test_a_source_never_heard_of_is_unknown():
     assert Monitor().verdict("new", 0).status is Status.UNKNOWN
 
 
-def test_a_wrong_clock_does_not_look_like_a_loss():
-    """Counts are compared on the source's own clock, so only the delay looks strange."""
-    monitor = Monitor()
-    for minute in range(60):
-        at = minute * MINUTE
-        monitor.heartbeat(S, at - 600, minute, arrived=at)
-        monitor.event(S, f"e{minute}", at + 30 - 600, at + 31)
-    verdict = monitor.verdict(S, 60 * MINUTE)
-    assert verdict.missing == 0
-    assert verdict.status is Status.DELAYED
+BAD = "bad"  # Arrives after a second and cannot be read.
 
 
-def busy(minutes, arrives, clock=0.0):
-    """Ten events a minute. `arrives(minute, n)` is the delay in seconds, or None for a loss."""
+def busy(minutes, arrives, clock=lambda minute: 0, restart=None):
+    """Ten events a minute. `arrives(minute, n)` is the delay in seconds, None for a loss or BAD.
+
+    `clock(minute)` is how many seconds the clock of the source is ahead.
+    """
+    signals = []
     monitor = Monitor()
     for minute in range(minutes + 1):
-        at = minute * MINUTE
-        monitor.heartbeat(S, at + clock, 10 * minute, arrived=at)
+        at, ahead = minute * MINUTE, clock(minute)
+        made = 10 * (minute - (restart if restart is not None and minute >= restart else 0))
+        signals.append((at, monitor.heartbeat, (S, at + ahead, made, at)))
         for n in range(10):
-            delay = arrives(minute, n)
-            if delay is not None and at + 5 * n + 1 + delay <= minutes * MINUTE:
-                monitor.event(S, f"{minute}.{n}", at + 5 * n + 1 + clock, at + 5 * n + 1 + delay)
+            real, delay = at + 5 * n + 1, arrives(minute, n)
+            if delay == BAD:
+                signals.append((real + 1, monitor.unreadable, (S, real + 1)))
+            elif delay is not None:
+                arrived = real + delay
+                signals.append(
+                    (arrived, monitor.event, (S, f"{minute}.{n}", real + ahead, arrived))
+                )
+    for arrived, send, arguments in sorted(signals, key=lambda signal: signal[0]):
+        if arrived <= minutes * MINUTE:
+            send(*arguments)
     return monitor.verdict(S, minutes * MINUTE)
+
+
+@pytest.mark.parametrize("ahead", [-3600, -600, -180, 180, 600, 3600])
+def test_a_wrong_clock_is_neither_a_loss_nor_a_delay(ahead):
+    verdict = busy(60, lambda minute, n: 1, clock=lambda minute: ahead)
+    assert (verdict.status, verdict.missing) == (Status.HEALTHY, 0)
+
+
+@pytest.mark.parametrize("ahead", [-600, 600])
+def test_a_wrong_clock_does_not_hide_a_delay(ahead):
+    late = busy(60, lambda minute, n: 7 * MINUTE if minute > 40 else 1, clock=lambda minute: ahead)
+    assert late.status is Status.DELAYED
+    assert "about 7 minutes" in late.reason
+
+
+@pytest.mark.parametrize("restart", [None, 60])
+@pytest.mark.parametrize("step", [-3600, -600, -120, 600, 3600])
+def test_setting_the_clock_is_not_a_loss(step, restart):
+    for minutes in range(63, 125, 3):
+        verdict = busy(
+            minutes, lambda minute, n: 1, lambda minute: step if minute >= 60 else 0, restart
+        )
+        assert (verdict.status, verdict.missing) == (Status.HEALTHY, 0), minutes
+
+
+def test_a_loss_after_the_clock_was_set_back_is_noticed():
+    verdict = busy(
+        90, lambda minute, n: None if minute >= 70 else 1, lambda minute: -3600 * (minute >= 60)
+    )
+    assert verdict.status.alarm
+    assert verdict.missing >= 150
+
+
+def test_one_late_heartbeat_does_not_make_the_monitor_forget_a_loss():
+    feed = Feed().run(0, 30).run(30, 40, arrive=False).run(40, 45)
+    feed.monitor.heartbeat(S, 44 * MINUTE - 90, 43, arrived=44 * MINUTE + 40)
+    assert feed.at(45).status is Status.DROPPED
+
+
+def test_old_unreadable_events_do_not_hide_a_new_loss():
+    def arrives(minute, n):
+        return BAD if 10 <= minute < 20 else None if minute >= 55 else 1
+
+    verdict = busy(62, arrives)
+    assert verdict.status is Status.UNKNOWN
+    assert verdict.missing == 50
+
+
+def test_unreadable_events_explain_only_as_many_missing_ones():
+    def arrives(minute, n):
+        return None if 30 <= minute < 40 and n < 5 else BAD if 30 <= minute < 40 else 1
+
+    assert busy(45, arrives).missing == 50
+
+
+def test_a_few_late_events_do_not_excuse_an_old_loss():
+    def arrives(minute, n):
+        return None if 15 <= minute < 25 else 150 if minute == 55 and n < 2 else 1
+
+    verdict = busy(60, arrives)
+    assert verdict.status is Status.DROPPED
+    assert verdict.missing == 100
+
+
+def test_events_that_are_late_by_more_than_the_deadline_are_still_delayed():
+    assert busy(90, lambda minute, n: 40 * MINUTE).status is Status.DELAYED
 
 
 def test_a_normal_delay_on_a_busy_source_is_healthy():
@@ -206,7 +276,7 @@ def test_a_few_late_events_among_many_new_ones_still_mean_delayed():
 
 
 def test_a_loss_is_seen_even_if_the_clock_of_the_source_is_an_hour_behind():
-    verdict = busy(60, lambda minute, n: 1 if minute < 30 else None, clock=-3600)
+    verdict = busy(60, lambda minute, n: 1 if minute < 30 else None, clock=lambda minute: -3600)
     assert verdict.missing > 200
     assert verdict.status.alarm
 

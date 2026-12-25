@@ -3,7 +3,8 @@
 import argparse
 import json
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from functools import partial
 from pathlib import Path
 from statistics import median
 
@@ -31,31 +32,34 @@ def load(path: Path, now: float) -> Monitor:
     except (OSError, UnicodeDecodeError) as error:
         raise InputError(f"cannot read {path}") from error
     monitor = Monitor()
+    signals: list[tuple[float, Callable[[], None]]] = []
     for place, line in enumerate(text.splitlines(), 1):
         try:
             row = json.loads(line)
             source = row["source"]
             if not isinstance(source, str):
                 raise ValueError
+            send: Callable[[], None]
             arrived = number(row, "arrived") if "arrived" in row else number(row, "at")
             if row["type"] == "heartbeat":
                 made = row["made"]
                 if type(made) is not int or made < 0:
                     raise ValueError
-                if arrived <= now:
-                    monitor.heartbeat(source, number(row, "at"), made, arrived)
+                send = partial(monitor.heartbeat, source, number(row, "at"), made, arrived)
             elif row["type"] == "event":
                 if not isinstance(row["id"], str):
                     raise ValueError
-                if arrived <= now:
-                    monitor.event(source, row["id"], number(row, "at"), arrived)
+                send = partial(monitor.event, source, row["id"], number(row, "at"), arrived)
             elif row["type"] == "unreadable":
-                if arrived <= now:
-                    monitor.unreadable(source, arrived)
+                send = partial(monitor.unreadable, source, arrived)
             else:
                 raise ValueError
+            signals.append((arrived, send))
         except (ValueError, KeyError, TypeError, RecursionError) as error:
             raise InputError(f"line {place} of {path} is not a signal") from error
+    for arrived, send in sorted(signals, key=lambda signal: signal[0]):
+        if arrived <= now:
+            send()
     if not monitor.sources:
         raise InputError(f"no signals until then in {path}")
     return monitor

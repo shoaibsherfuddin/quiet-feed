@@ -55,9 +55,42 @@ class Source:
     beats: list[Beat] = field(default_factory=list)  # By the source's clock.
     ids: set[str] = field(default_factory=set)
     events: list[float] = field(default_factory=list)  # Times of different events, sorted.
-    arrivals: list[tuple[float, float]] = field(default_factory=list)  # Arrival and delay.
+    arrivals: list[tuple[float, float]] = field(default_factory=list)  # Arrival and real delay.
     unreadable: list[float] = field(default_factory=list)
     latest: float = float("-inf")
+
+    def slow_by(self) -> float:
+        """How far the clock of the source is behind, or ahead if negative.
+
+        A heartbeat takes no time worth mentioning, but one of them may be late.
+        """
+        return min((b.arrived - b.at for b in self.beats[-3:]), default=0.0)
+
+    def gaps(self) -> list[tuple[Beat, int, int]]:
+        """What happened before each heartbeat since the last: events made, and those missing.
+
+        An unreadable event did arrive, but nobody knows which one it was. It explains one missing
+        event from the time before it arrived, and the latest such gap is the most likely one.
+        """
+        made: list[int] = []
+        missing: list[int] = []
+        open_gaps: list[int] = []
+        starts = [b.arrived for b in self.beats]
+        position = bisect_right(self.unreadable, starts[0]) if starts else 0
+        for i, (before, after) in enumerate(zip(self.beats, self.beats[1:], strict=False)):
+            # The count starts again when the source restarts.
+            made.append(max(0, after.made - before.made))
+            got = bisect_right(self.events, after.at) - bisect_right(self.events, before.at)
+            missing.append(max(0, made[i] - got))
+            open_gaps.append(i)
+            until = starts[i + 1] if i + 2 < len(starts) else float("inf")
+            while position < len(self.unreadable) and self.unreadable[position] <= until:
+                position += 1
+                while open_gaps and missing[open_gaps[-1]] == 0:
+                    open_gaps.pop()
+                if open_gaps:
+                    missing[open_gaps[-1]] -= 1
+        return list(zip(self.beats[1:], made, missing, strict=True))
 
 
 class Monitor:
@@ -74,8 +107,19 @@ class Monitor:
         return source
 
     def heartbeat(self, name: str, at: float, made: int, arrived: float | None = None) -> None:
-        arrived = at if arrived is None else arrived
-        insort(self._source(name, arrived).beats, Beat(at, made, arrived))
+        """Signals must be reported in the order of their arrival."""
+        beat = Beat(at, made, at if arrived is None else arrived)
+        source = self._source(name, beat.arrived)
+        beats = source.beats
+        i = bisect_right(beats, beat)
+        if i < len(beats) and beat.arrived > beats[-1].arrived:
+            # It is dated earlier than one that came before. If it was only overtaken on its way,
+            # its count fits between its neighbours and it is not that late. Otherwise the clock
+            # was set back. Times from before and after cannot be compared: start again.
+            fits = (beats[i - 1].made if i else 0) <= made <= beats[i].made
+            if not fits or beats[-1].at - at > HEARTBEAT_GAP:
+                source.beats, source.events, source.arrivals = [], [], []
+        insort(source.beats, beat)
 
     def event(self, name: str, id: str, at: float, arrived: float) -> None:
         source = self._source(name, arrived)
@@ -83,7 +127,7 @@ class Monitor:
             return
         source.ids.add(id)
         insort(source.events, at)
-        insort(source.arrivals, (arrived, arrived - at))
+        insort(source.arrivals, (arrived, arrived - at - source.slow_by()))
 
     def unreadable(self, name: str, arrived: float) -> None:
         insort(self._source(name, arrived).unreadable, arrived)
@@ -99,25 +143,18 @@ class Monitor:
         missing = overtaken = expired = made_recently = 0
         counted_recently = False
         newest = source.events[-1] if source.events else float("-inf")
-        for before, after in zip(source.beats, source.beats[1:], strict=False):
-            age = now - after.arrived
-            made = after.made - before.made
-            if age > LOOKBACK or made < 0:  # The count starts again when the source restarts.
+        for beat, made, gone in source.gaps():
+            age = now - beat.arrived
+            if age > LOOKBACK:
                 continue
             if age <= RECENT:
                 counted_recently = True
                 made_recently += made
             if age < GRACE:
                 continue
-            got = bisect_right(source.events, after.at) - bisect_right(source.events, before.at)
-            gone = max(0, made - got)
             missing += gone
-            overtaken += gone if after.at < newest - GRACE else 0
+            overtaken += gone if beat.at < newest - GRACE else 0
             expired += gone if age >= DEADLINE else 0
-
-        # An unreadable event did arrive, but nobody knows which one it was.
-        bad = len(source.unreadable) - bisect_right(source.unreadable, now - LOOKBACK - RECENT)
-        missing, overtaken, expired = (max(0, n - bad) for n in (missing, overtaken, expired))
 
         recent = source.arrivals[bisect_right(source.arrivals, (now - RECENT, float("inf"))) :]
         bad_recently = len(source.unreadable) - bisect_right(source.unreadable, now - RECENT)
@@ -126,6 +163,12 @@ class Monitor:
         if bad_recently >= ENOUGH and bad_recently >= MANY * (bad_recently + len(recent)):
             share = f"{bad_recently} of the last {bad_recently + len(recent)}"
             return Verdict(Status.MALFORMED, f"{share} events cannot be read", missing)
+        # Late events excuse missing ones, but not those that are missing for much longer.
+        if expired >= ENOUGH and sum(delay >= DEADLINE for delay in late) < 2:
+            reason = (
+                f"{missing} events are missing, {expired} for over {DEADLINE / MINUTE:.0f} minutes"
+            )
+            return Verdict(Status.DROPPED, reason, missing)
         # Before calling anything lost: as long as late events come in, more of them may.
         if len(late) >= 2 and (missing >= ENOUGH or len(late) >= len(recent) / 2):
             middle = sorted(late)[len(late) // 2] / MINUTE
@@ -134,11 +177,6 @@ class Monitor:
             )
         if overtaken >= ENOUGH:
             reason = f"{overtaken} events are missing, although newer ones have arrived"
-            return Verdict(Status.DROPPED, reason, missing)
-        if expired >= ENOUGH:
-            reason = (
-                f"{missing} events are missing, {expired} for over {DEADLINE / MINUTE:.0f} minutes"
-            )
             return Verdict(Status.DROPPED, reason, missing)
         if not source.beats or now - max(b.arrived for b in source.beats[-5:]) > HEARTBEAT_GAP:
             if recent and now - recent[-1][0] <= HEARTBEAT_GAP:

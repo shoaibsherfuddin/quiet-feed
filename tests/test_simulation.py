@@ -90,6 +90,15 @@ def test_check_reads_a_file_and_exits_by_what_it_found(tmp_path, capsys):
     assert "dropped" in capsys.readouterr().out
 
 
+def test_check_does_not_need_the_lines_in_order(tmp_path, capsys):
+    rows = [beat(m, m) for m in range(30)] + [event(m, f"e{m}") for m in range(30)]
+    for n, order in enumerate((rows, rows[::-1])):
+        path = tmp_path / f"{n}.jsonl"
+        path.write_text(lines(*order))
+        assert cli.main(["check", str(path), "--at", "1800"]) == 0
+        assert "healthy" in capsys.readouterr().out
+
+
 def test_check_uses_only_what_had_arrived(tmp_path, capsys):
     path = tmp_path / "signals.jsonl"
     rows = [beat(m, 0) for m in range(30)] + [event(5, "a") | {"arrived": 99_999}]
