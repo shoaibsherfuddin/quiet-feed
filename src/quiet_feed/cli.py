@@ -33,7 +33,8 @@ def load(path: Path, now: float) -> Monitor:
         raise InputError(f"cannot read {path}") from error
     monitor = Monitor()
     signals: list[tuple[float, Callable[[], None]]] = []
-    for place, line in enumerate(text.splitlines(), 1):
+    # Not splitlines(): it also splits at characters that JSON allows inside a text.
+    for place, line in enumerate(text.removesuffix("\n").split("\n") if text else [], 1):
         try:
             row = json.loads(line)
             source = row["source"]

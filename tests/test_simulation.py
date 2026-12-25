@@ -99,6 +99,15 @@ def test_check_does_not_need_the_lines_in_order(tmp_path, capsys):
         assert "healthy" in capsys.readouterr().out
 
 
+def test_only_a_newline_ends_a_signal(tmp_path, capsys):
+    """JSON allows these inside a text, although Python counts them as ends of a line."""
+    row = {"type": "event", "source": "door", "id": "a\u2028b\u2029c\u0085d", "at": 0}
+    path = tmp_path / "signals.jsonl"
+    path.write_bytes((json.dumps(row, ensure_ascii=False) + "\r\n").encode())
+    assert cli.main(["check", str(path), "--at", "60"]) != 2
+    assert "door" in capsys.readouterr().out
+
+
 def test_check_uses_only_what_had_arrived(tmp_path, capsys):
     path = tmp_path / "signals.jsonl"
     rows = [beat(m, 0) for m in range(30)] + [event(5, "a") | {"arrived": 99_999}]
