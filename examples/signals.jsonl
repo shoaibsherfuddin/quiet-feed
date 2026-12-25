@@ -1,0 +1,176 @@
+{"type": "heartbeat", "source": "badge-doors", "at": 0, "made": 0}
+{"type": "heartbeat", "source": "dns", "at": 0, "made": 0}
+{"type": "heartbeat", "source": "laptop-17", "at": 0, "made": 0}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-0", "at": 20, "arrived": 21}
+{"type": "event", "source": "dns", "id": "dns-0", "at": 20, "arrived": 21}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-0", "at": 20, "arrived": 21}
+{"type": "heartbeat", "source": "badge-doors", "at": 60, "made": 1}
+{"type": "heartbeat", "source": "dns", "at": 60, "made": 1}
+{"type": "heartbeat", "source": "laptop-17", "at": 60, "made": 1}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-1", "at": 80, "arrived": 81}
+{"type": "event", "source": "dns", "id": "dns-1", "at": 80, "arrived": 81}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-1", "at": 80, "arrived": 81}
+{"type": "heartbeat", "source": "badge-doors", "at": 120, "made": 2}
+{"type": "heartbeat", "source": "dns", "at": 120, "made": 2}
+{"type": "heartbeat", "source": "laptop-17", "at": 120, "made": 2}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-2", "at": 140, "arrived": 141}
+{"type": "event", "source": "dns", "id": "dns-2", "at": 140, "arrived": 141}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-2", "at": 140, "arrived": 141}
+{"type": "heartbeat", "source": "badge-doors", "at": 180, "made": 3}
+{"type": "heartbeat", "source": "dns", "at": 180, "made": 3}
+{"type": "heartbeat", "source": "laptop-17", "at": 180, "made": 3}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-3", "at": 200, "arrived": 201}
+{"type": "event", "source": "dns", "id": "dns-3", "at": 200, "arrived": 201}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-3", "at": 200, "arrived": 201}
+{"type": "heartbeat", "source": "badge-doors", "at": 240, "made": 4}
+{"type": "heartbeat", "source": "dns", "at": 240, "made": 4}
+{"type": "heartbeat", "source": "laptop-17", "at": 240, "made": 4}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-4", "at": 260, "arrived": 261}
+{"type": "event", "source": "dns", "id": "dns-4", "at": 260, "arrived": 261}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-4", "at": 260, "arrived": 261}
+{"type": "heartbeat", "source": "badge-doors", "at": 300, "made": 5}
+{"type": "heartbeat", "source": "dns", "at": 300, "made": 5}
+{"type": "heartbeat", "source": "laptop-17", "at": 300, "made": 5}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-5", "at": 320, "arrived": 321}
+{"type": "event", "source": "dns", "id": "dns-5", "at": 320, "arrived": 321}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-5", "at": 320, "arrived": 321}
+{"type": "heartbeat", "source": "badge-doors", "at": 360, "made": 6}
+{"type": "heartbeat", "source": "dns", "at": 360, "made": 6}
+{"type": "heartbeat", "source": "laptop-17", "at": 360, "made": 6}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-6", "at": 380, "arrived": 381}
+{"type": "event", "source": "dns", "id": "dns-6", "at": 380, "arrived": 381}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-6", "at": 380, "arrived": 381}
+{"type": "heartbeat", "source": "badge-doors", "at": 420, "made": 7}
+{"type": "heartbeat", "source": "dns", "at": 420, "made": 7}
+{"type": "heartbeat", "source": "laptop-17", "at": 420, "made": 7}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-7", "at": 440, "arrived": 441}
+{"type": "event", "source": "dns", "id": "dns-7", "at": 440, "arrived": 441}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-7", "at": 440, "arrived": 441}
+{"type": "heartbeat", "source": "badge-doors", "at": 480, "made": 8}
+{"type": "heartbeat", "source": "dns", "at": 480, "made": 8}
+{"type": "heartbeat", "source": "laptop-17", "at": 480, "made": 8}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-8", "at": 500, "arrived": 501}
+{"type": "event", "source": "dns", "id": "dns-8", "at": 500, "arrived": 501}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-8", "at": 500, "arrived": 501}
+{"type": "heartbeat", "source": "badge-doors", "at": 540, "made": 9}
+{"type": "heartbeat", "source": "dns", "at": 540, "made": 9}
+{"type": "heartbeat", "source": "laptop-17", "at": 540, "made": 9}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-9", "at": 560, "arrived": 561}
+{"type": "event", "source": "dns", "id": "dns-9", "at": 560, "arrived": 561}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-9", "at": 560, "arrived": 561}
+{"type": "heartbeat", "source": "badge-doors", "at": 600, "made": 10}
+{"type": "heartbeat", "source": "dns", "at": 600, "made": 10}
+{"type": "heartbeat", "source": "laptop-17", "at": 600, "made": 10}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-10", "at": 620, "arrived": 621}
+{"type": "event", "source": "dns", "id": "dns-10", "at": 620, "arrived": 621}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-10", "at": 620, "arrived": 621}
+{"type": "heartbeat", "source": "badge-doors", "at": 660, "made": 11}
+{"type": "heartbeat", "source": "dns", "at": 660, "made": 11}
+{"type": "heartbeat", "source": "laptop-17", "at": 660, "made": 11}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-11", "at": 680, "arrived": 681}
+{"type": "event", "source": "dns", "id": "dns-11", "at": 680, "arrived": 681}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-11", "at": 680, "arrived": 681}
+{"type": "heartbeat", "source": "badge-doors", "at": 720, "made": 12}
+{"type": "heartbeat", "source": "dns", "at": 720, "made": 12}
+{"type": "heartbeat", "source": "laptop-17", "at": 720, "made": 12}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-12", "at": 740, "arrived": 741}
+{"type": "event", "source": "dns", "id": "dns-12", "at": 740, "arrived": 741}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-12", "at": 740, "arrived": 741}
+{"type": "heartbeat", "source": "badge-doors", "at": 780, "made": 13}
+{"type": "heartbeat", "source": "dns", "at": 780, "made": 13}
+{"type": "heartbeat", "source": "laptop-17", "at": 780, "made": 13}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-13", "at": 800, "arrived": 801}
+{"type": "event", "source": "dns", "id": "dns-13", "at": 800, "arrived": 801}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-13", "at": 800, "arrived": 801}
+{"type": "heartbeat", "source": "badge-doors", "at": 840, "made": 14}
+{"type": "heartbeat", "source": "dns", "at": 840, "made": 14}
+{"type": "heartbeat", "source": "laptop-17", "at": 840, "made": 14}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-14", "at": 860, "arrived": 861}
+{"type": "event", "source": "dns", "id": "dns-14", "at": 860, "arrived": 861}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-14", "at": 860, "arrived": 861}
+{"type": "heartbeat", "source": "badge-doors", "at": 900, "made": 15}
+{"type": "heartbeat", "source": "dns", "at": 900, "made": 15}
+{"type": "heartbeat", "source": "laptop-17", "at": 900, "made": 15}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-15", "at": 920, "arrived": 921}
+{"type": "event", "source": "dns", "id": "dns-15", "at": 920, "arrived": 921}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-15", "at": 920, "arrived": 921}
+{"type": "heartbeat", "source": "badge-doors", "at": 960, "made": 16}
+{"type": "heartbeat", "source": "dns", "at": 960, "made": 16}
+{"type": "heartbeat", "source": "laptop-17", "at": 960, "made": 16}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-16", "at": 980, "arrived": 981}
+{"type": "event", "source": "dns", "id": "dns-16", "at": 980, "arrived": 981}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-16", "at": 980, "arrived": 981}
+{"type": "heartbeat", "source": "badge-doors", "at": 1020, "made": 17}
+{"type": "heartbeat", "source": "dns", "at": 1020, "made": 17}
+{"type": "heartbeat", "source": "laptop-17", "at": 1020, "made": 17}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-17", "at": 1040, "arrived": 1041}
+{"type": "event", "source": "dns", "id": "dns-17", "at": 1040, "arrived": 1041}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-17", "at": 1040, "arrived": 1041}
+{"type": "heartbeat", "source": "badge-doors", "at": 1080, "made": 18}
+{"type": "heartbeat", "source": "dns", "at": 1080, "made": 18}
+{"type": "heartbeat", "source": "laptop-17", "at": 1080, "made": 18}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-18", "at": 1100, "arrived": 1101}
+{"type": "event", "source": "dns", "id": "dns-18", "at": 1100, "arrived": 1101}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-18", "at": 1100, "arrived": 1101}
+{"type": "heartbeat", "source": "badge-doors", "at": 1140, "made": 19}
+{"type": "heartbeat", "source": "dns", "at": 1140, "made": 19}
+{"type": "heartbeat", "source": "laptop-17", "at": 1140, "made": 19}
+{"type": "event", "source": "badge-doors", "id": "badge-doors-19", "at": 1160, "arrived": 1161}
+{"type": "event", "source": "dns", "id": "dns-19", "at": 1160, "arrived": 1161}
+{"type": "event", "source": "laptop-17", "id": "laptop-17-19", "at": 1160, "arrived": 1161}
+{"type": "heartbeat", "source": "badge-doors", "at": 1200, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 1200, "made": 20}
+{"type": "heartbeat", "source": "badge-doors", "at": 1260, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 1260, "made": 21}
+{"type": "heartbeat", "source": "badge-doors", "at": 1320, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 1320, "made": 22}
+{"type": "heartbeat", "source": "badge-doors", "at": 1380, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 1380, "made": 23}
+{"type": "heartbeat", "source": "badge-doors", "at": 1440, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 1440, "made": 24}
+{"type": "heartbeat", "source": "badge-doors", "at": 1500, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 1500, "made": 25}
+{"type": "heartbeat", "source": "badge-doors", "at": 1560, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 1560, "made": 26}
+{"type": "event", "source": "dns", "id": "dns-26", "at": 1580, "arrived": 1581}
+{"type": "heartbeat", "source": "badge-doors", "at": 1620, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 1620, "made": 27}
+{"type": "event", "source": "dns", "id": "dns-27", "at": 1640, "arrived": 1641}
+{"type": "heartbeat", "source": "badge-doors", "at": 1680, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 1680, "made": 28}
+{"type": "event", "source": "dns", "id": "dns-28", "at": 1700, "arrived": 1701}
+{"type": "heartbeat", "source": "badge-doors", "at": 1740, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 1740, "made": 29}
+{"type": "event", "source": "dns", "id": "dns-29", "at": 1760, "arrived": 1761}
+{"type": "heartbeat", "source": "badge-doors", "at": 1800, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 1800, "made": 30}
+{"type": "event", "source": "dns", "id": "dns-30", "at": 1820, "arrived": 1821}
+{"type": "heartbeat", "source": "badge-doors", "at": 1860, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 1860, "made": 31}
+{"type": "event", "source": "dns", "id": "dns-31", "at": 1880, "arrived": 1881}
+{"type": "heartbeat", "source": "badge-doors", "at": 1920, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 1920, "made": 32}
+{"type": "event", "source": "dns", "id": "dns-32", "at": 1940, "arrived": 1941}
+{"type": "heartbeat", "source": "badge-doors", "at": 1980, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 1980, "made": 33}
+{"type": "event", "source": "dns", "id": "dns-33", "at": 2000, "arrived": 2001}
+{"type": "heartbeat", "source": "badge-doors", "at": 2040, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 2040, "made": 34}
+{"type": "event", "source": "dns", "id": "dns-34", "at": 2060, "arrived": 2061}
+{"type": "heartbeat", "source": "badge-doors", "at": 2100, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 2100, "made": 35}
+{"type": "event", "source": "dns", "id": "dns-35", "at": 2120, "arrived": 2121}
+{"type": "heartbeat", "source": "badge-doors", "at": 2160, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 2160, "made": 36}
+{"type": "event", "source": "dns", "id": "dns-36", "at": 2180, "arrived": 2181}
+{"type": "heartbeat", "source": "badge-doors", "at": 2220, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 2220, "made": 37}
+{"type": "event", "source": "dns", "id": "dns-37", "at": 2240, "arrived": 2241}
+{"type": "heartbeat", "source": "badge-doors", "at": 2280, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 2280, "made": 38}
+{"type": "event", "source": "dns", "id": "dns-38", "at": 2300, "arrived": 2301}
+{"type": "heartbeat", "source": "badge-doors", "at": 2340, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 2340, "made": 39}
+{"type": "event", "source": "dns", "id": "dns-39", "at": 2360, "arrived": 2361}
+{"type": "heartbeat", "source": "badge-doors", "at": 2400, "made": 20}
+{"type": "heartbeat", "source": "dns", "at": 2400, "made": 40}
